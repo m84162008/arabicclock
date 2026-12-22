@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مغامرة أرض الساعات (نسخة الطالب) | رياضيات الصف الثاني الابتدائي</title>
+  <!-- خط عربي واضح ومناسب للأطفال (Cairo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tahoma', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', Tahoma, sans-serif;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 30%, #e0f2fe 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* اتجاه من اليسار إلى اليمين للساعة الرقمية */
+    .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* أزرار كرتونية ثلاثية الأبعاد */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      position: relative;
+      cursor: pointer;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+    .btn-3d:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 4px 0 #0369a1, 0 6px 12px rgba(2, 132, 199, 0.22);
+      color: #ffffff;
+    }
+    .btn-sky:active:not(:disabled) { box-shadow: 0 1px 0 #0369a1; }
+
+    .btn-coral {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      box-shadow: 0 4px 0 #9a3412, 0 6px 12px rgba(234, 88, 12, 0.22);
+      color: #ffffff;
+    }
+    .btn-coral:active:not(:disabled) { box-shadow: 0 1px 0 #9a3412; }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 4px 0 #065f46, 0 6px 12px rgba(5, 150, 105, 0.22);
+      color: #ffffff;
+    }
+    .btn-mint:active:not(:disabled) { box-shadow: 0 1px 0 #065f46; }
+
+    .btn-sunny {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+      box-shadow: 0 4px 0 #b45309, 0 6px 12px rgba(245, 158, 11, 0.22);
+      color: #ffffff;
+    }
+    .btn-sunny:active:not(:disabled) { box-shadow: 0 1px 0 #b45309; }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #c084fc 0%, #9333ea 100%);
+      box-shadow: 0 4px 0 #6b21a8, 0 6px 12px rgba(147, 51, 234, 0.22);
+      color: #ffffff;
+    }
+    .btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 #6b21a8; }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
+      box-shadow: 0 4px 0 #9d174d, 0 6px 12px rgba(219, 39, 119, 0.22);
+      color: #ffffff;
+    }
+    .btn-pink:active:not(:disabled) { box-shadow: 0 1px 0 #9d174d; }
+
+    .btn-white {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow: 0 4px 0 #cbd5e1, 0 5px 10px rgba(15, 23, 42, 0.06);
+      color: #1e293b;
+      border: 2px solid #e2e8f0;
+    }
+    .btn-white:active:not(:disabled) { box-shadow: 0 1px 0 #cbd5e1; }
+
+    /* ساعة تفاعلية باللمس */
+    .interactive-clock-svg {
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .interactive-clock-svg:active {
+      cursor: grabbing;
+    }
+
+    /* الحركات والأنيميشن */
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      75% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    @keyframes cheerJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-12px) scale(1.06) rotate(-3deg); }
+      70% { transform: translateY(-5px) scale(1.03) rotate(3deg); }
+    }
+    .animate-cheer { animation: cheerJump 0.55s ease-in-out 2; }
+
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+    .animate-shake { animation: shakeGentle 0.35s ease-in-out; }
+
+    @keyframes floatPoints {
+      0% { transform: translateY(0) scale(0.85); opacity: 1; }
+      100% { transform: translateY(-55px) scale(1.25); opacity: 0; }
+    }
+    .floating-points {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      font-weight: 900;
+      animation: floatPoints 1s ease-out forwards;
+    }
+
+    @keyframes starPop {
+      0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+      70% { transform: scale(1.3) rotate(10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .star-pop { animation: starPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    @keyframes twinkleStar {
+      0%, 100% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    .twinkle-star {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: twinkleStar 1.8s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 9999px; }
+  </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+  <!-- لوحة قصاصات الاحتفال -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-3 sm:px-5 pt-3">
+
+    <!-- ==================== الشريط العلوي (HUD) ==================== -->
+    <header class="bg-white/95 backdrop-blur-md rounded-3xl shadow-lg border-2 border-amber-200 p-2.5 sm:p-3 mb-3 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- صورة الشخصية التفاعلية بوم + العنوان -->
+        <div class="flex items-center gap-2.5">
+          <div id="hdr-mascot" onclick="petMascot()" class="w-12 h-12 sm:w-14 sm:h-14 flex-shrink-0 cursor-pointer hover:scale-105 transition-transform bg-sky-50 rounded-2xl border-2 border-sky-200 p-0.5" title="اضغط على بوم!"></div>
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h1 class="text-base sm:text-xl font-black text-sky-900 leading-tight">⏰ مغامرة أرض الساعات</h1>
+              <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full">🎓 نسخة الطالب</span>
+            </div>
+            <div class="text-[11px] sm:text-xs font-bold text-amber-600">تعليم الساعة التفاعلي — رياضيات الصف الثاني الابتدائي</div>
+          </div>
+        </div>
+
+        <!-- الإحصاءات والصوت -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <div class="flex items-center gap-1 bg-amber-100 border-2 border-amber-300 px-2.5 py-1 rounded-2xl font-extrabold text-amber-800 text-xs sm:text-sm" title="النجوم">
+            <span>⭐</span><span id="hdr-stars">٠</span>
+          </div>
+          <div class="flex items-center gap-1 bg-yellow-100 border-2 border-yellow-300 px-2.5 py-1 rounded-2xl font-extrabold text-yellow-800 text-xs sm:text-sm" title="العملات">
+            <span>🪙</span><span id="hdr-coins">٠</span>
+          </div>
+          <div class="flex items-center gap-1 bg-emerald-100 border-2 border-emerald-300 px-2.5 py-1 rounded-2xl font-extrabold text-emerald-800 text-xs sm:text-sm" title="التقدم الإجمالي">
+            <span>✅</span><span><span id="hdr-solved">٠</span> من ٦٠ تمريناً محلولاً</span>
+          </div>
+          <button id="btn-sound" onclick="toggleSound()" class="btn-3d btn-white w-9 h-9 rounded-2xl flex items-center justify-center text-base" title="تشغيل أو كتم الصوت">🔊</button>
+        </div>
+      </div>
+
+      <!-- علامات التبويب الرئيسية -->
+      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-amber-50/90 p-1.5 rounded-2xl border border-amber-200">
+        <button id="nav-map" onclick="switchView('map')" class="nav-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5">
+          <span>🗺️</span><span>خريطة المغامرة</span>
+        </button>
+        <button id="nav-lab" onclick="switchView('lab')" class="nav-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5">
+          <span>🧪</span><span>مختبر الساعة</span>
+        </button>
+        <button id="nav-shop" onclick="switchView('shop')" class="nav-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5">
+          <span>🛍️</span><span>متجر وغرفة ملابس بوم</span>
+        </button>
+        <button id="nav-medals" onclick="switchView('medals')" class="nav-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5">
+          <span>🏅</span><span>الأوسمة</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- فقاعة حوار بوم -->
+    <section id="mascot-bar" class="mb-4 flex items-center gap-3 bg-white/90 rounded-3xl p-2.5 sm:p-3 border-2 border-sky-200 shadow-sm">
+      <div id="bar-mascot" onclick="petMascot()" class="w-14 h-14 sm:w-16 sm:h-16 flex-shrink-0 cursor-pointer hover:scale-105 transition-transform"></div>
+      <div class="flex-1 bg-sky-50 border-2 border-sky-200 rounded-2xl px-3.5 py-2">
+        <div class="text-[11px] font-extrabold text-sky-600 mb-0.5">بوم (صديقك حارس الوقت):</div>
+        <p id="mascot-speech" class="text-xs sm:text-sm font-extrabold text-slate-700 leading-relaxed">
+          أهلاً يا بطل! مرحباً بك في أرض الساعات! هل أنت مستعد لنصبح أصدقاء للعقارب؟
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== العرض ١: خريطة المغامرة ==================== -->
+    <main id="view-map" class="space-y-4">
+      <!-- شريط التقدم العام -->
+      <div class="bg-white/95 rounded-3xl p-3.5 border-2 border-emerald-200 shadow-sm">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-black text-emerald-800 mb-1.5">
+          <span>🌟 التقدم الإجمالي في أرض الساعات:</span>
+          <span><span id="map-solved-count">٠</span> من ٦٠ تمريناً محلولاً</span>
+        </div>
+        <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="map-solved-bar" class="h-full bg-gradient-to-l from-emerald-400 to-teal-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- شبكة المراحل الـ ٦ -->
+      <div id="stages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+      <!-- شريط تذكير الطالب وإعادة الضبط -->
+      <div class="bg-white/85 rounded-2xl p-3 border-2 border-sky-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-700">
+        <div class="flex items-center gap-2 font-extrabold text-sky-800">
+          <span>🔒 أكمل كل مرحلة بنجاح لفتح المرحلة التالية في المغامرة!</span>
+        </div>
+        <button onclick="openResetModal()" class="text-rose-500 hover:text-rose-700 font-extrabold underline">
+          إعادة ضبط التقدم (البدء من جديد)
+        </button>
+      </div>
+    </main>
+
+    <!-- ==================== العرض ٢: مختبر الساعة السحرية ==================== -->
+    <main id="view-lab" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-3xl p-4 sm:p-6 border-2 border-sky-200 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-sky-100 pb-3">
+          <div>
+            <h2 class="text-lg sm:text-2xl font-black text-sky-900">🧪 مختبر الساعة السحرية</h2>
+            <p class="text-xs sm:text-sm font-bold text-slate-500">حرّك العقارب بإصبعك أو بالفأرة وشاهد كيف تتغير الساعة الرقمية وطريقة قراءتها!</p>
+          </div>
+          <!-- زر الصباح / بعد الظهر -->
+          <button id="lab-ampm-btn" onclick="toggleLabPeriod()" class="btn-3d btn-sunny px-4 py-2 rounded-2xl font-black text-sm flex items-center gap-1.5">
+            <span>☀️</span><span>صباحاً (قبل الظهر)</span>
+          </button>
+        </div>
+
+        <!-- أزرار الاختصارات التعليمية -->
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button onclick="setLabPreset(3, 0)" class="btn-3d btn-white px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm">ساعة كاملة (٣:٠٠)</button>
+          <button onclick="setLabPreset(4, 30)" class="btn-3d btn-white px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm">نصف ساعة (٤:٣٠)</button>
+          <button onclick="setLabPreset(6, 15)" class="btn-3d btn-white px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm">وربع (٦:١٥)</button>
+          <button onclick="setLabPreset(5, 45)" class="btn-3d btn-white px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm">إلا ربعاً (٥:٤٥)</button>
+          <button onclick="toggleLabHelper()" id="lab-helper-btn" class="btn-3d btn-sky px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm">دليل الـ ٥ دقائق ✓</button>
+        </div>
+
+        <!-- القسم الرئيسي: الساعة التناظرية + الشاشات الحية -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <!-- عمود الساعة التناظرية التفاعلية -->
+          <div class="md:col-span-6 flex flex-col items-center gap-3">
+            <div id="lab-clock-wrap" class="w-64 h-64 sm:w-72 sm:h-72"></div>
+            <!-- دليل ألوان العقارب -->
+            <div class="flex items-center justify-center gap-4 text-xs font-extrabold bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+              <span class="flex items-center gap-1 text-orange-600"><span class="w-3.5 h-2 rounded-full bg-orange-500 inline-block"></span> العقرب القصير: الساعات</span>
+              <span class="flex items-center gap-1 text-sky-600"><span class="w-4 h-2 rounded-full bg-sky-500 inline-block"></span> العقرب الطويل: الدقائق</span>
+            </div>
+            <!-- أزرار الضبط الدقيق -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <button onclick="stepLabTime(-60)" class="btn-3d btn-coral px-2.5 py-1.5 rounded-xl font-black text-xs">−١ ساعة</button>
+              <button onclick="stepLabTime(60)" class="btn-3d btn-coral px-2.5 py-1.5 rounded-xl font-black text-xs">+١ ساعة</button>
+              <button onclick="stepLabTime(-15)" class="btn-3d btn-purple px-2.5 py-1.5 rounded-xl font-black text-xs">−١٥ دقيقة</button>
+              <button onclick="stepLabTime(15)" class="btn-3d btn-purple px-2.5 py-1.5 rounded-xl font-black text-xs">+١٥ دقيقة</button>
+              <button onclick="stepLabTime(-5)" class="btn-3d btn-sky px-2.5 py-1.5 rounded-xl font-black text-xs">−٥ دقائق</button>
+              <button onclick="stepLabTime(5)" class="btn-3d btn-sky px-2.5 py-1.5 rounded-xl font-black text-xs">+٥ دقائق</button>
+            </div>
+          </div>
+
+          <!-- عمود الشاشات الحية -->
+          <div class="md:col-span-6 space-y-3">
+            <!-- بطاقة الساعة الرقمية -->
+            <div class="bg-slate-900 text-white rounded-3xl p-4 text-center border-4 border-sky-400 shadow-lg">
+              <div class="text-xs font-bold text-sky-300 mb-1">الساعة الرقمية (الساعات يساراً : الدقائق يميناً)</div>
+              <div id="lab-digital" class="math-ltr text-5xl sm:text-6xl font-black tracking-widest text-amber-300">٠٣:٠٠</div>
+            </div>
+
+            <!-- بطاقة القراءة العربية الطبيعية -->
+            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 text-center">
+              <div class="text-xs font-extrabold text-emerald-700 mb-1">🗣️ كيف نقرؤها؟</div>
+              <div id="lab-spoken" class="text-lg sm:text-xl font-black text-emerald-900">الساعة الثالثة تماماً صباحاً</div>
+            </div>
+
+            <!-- بطاقة الليل والنهار وقاعدة +١٢ -->
+            <div id="lab-daynight-card" class="rounded-2xl p-3.5 border-2 transition-all">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span id="lab-period-badge" class="text-base font-black">🌅 الصباح</span>
+                <span id="lab-24h-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white/80">نظام ١٢ ساعة</span>
+              </div>
+              <p id="lab-rule-text" class="text-xs sm:text-sm font-bold leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== العرض ٣: بيئة اللعب والمرحلة ==================== -->
+    <main id="view-game" class="hidden space-y-3.5">
+      <!-- شريط تقدم المرحلة -->
+      <div class="bg-white/95 rounded-3xl p-3 border-2 border-sky-200 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2">
+            <span id="game-stage-icon" class="text-2xl">🏘️</span>
+            <h2 id="game-stage-title" class="font-black text-sky-900 text-sm sm:text-lg">المرحلة ١</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="game-helper-btn" onclick="toggleGameHelper()" class="btn-3d btn-sunny px-3 py-1 rounded-xl font-black text-xs sm:text-sm">
+              دليل الـ ٥ دقائق 🔢
+            </button>
+            <div class="bg-sky-100 text-sky-800 font-extrabold px-2.5 py-1 rounded-xl text-xs sm:text-sm">
+              التمرين <span id="game-q-num">١</span> من ١٠
+            </div>
+          </div>
+        </div>
+        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+          <div id="game-progress-bar" class="h-full bg-gradient-to-l from-emerald-400 to-sky-500 rounded-full transition-all duration-500" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <!-- بطاقة السؤال -->
+      <div id="game-card" class="bg-white/95 rounded-3xl p-4 sm:p-6 border-2 border-sky-200 shadow-xl space-y-4">
+        <!-- يتم العرض بواسطة JavaScript -->
+      </div>
+    </main>
+
+    <!-- ==================== العرض ٤: احتفال إنهاء المرحلة ==================== -->
+    <main id="view-celebration" class="hidden">
+      <div class="bg-white/95 rounded-3xl p-6 sm:p-8 border-4 border-amber-300 shadow-2xl text-center max-w-lg mx-auto space-y-5 animate-pop">
+        <div id="cel-mascot" class="w-28 h-28 mx-auto"></div>
+        <h2 class="text-2xl sm:text-3xl font-black text-amber-600">🎉 رائع! أنهيت المرحلة! 🎉</h2>
+        <p id="cel-subtitle" class="text-slate-600 font-bold text-base"></p>
+        <div id="cel-stars" class="flex items-center justify-center gap-3 text-5xl sm:text-6xl py-2"></div>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <div class="bg-yellow-100 border-2 border-yellow-300 rounded-2xl px-4 py-2 font-black text-yellow-800 text-lg">
+            +<span id="cel-coins">٠</span> عملة 🪙
+          </div>
+          <div id="cel-badge-box" class="hidden bg-purple-100 border-2 border-purple-300 rounded-2xl px-4 py-2 font-black text-purple-800 text-base flex items-center gap-2">
+            <span id="cel-badge-icon" class="text-2xl">🏅</span>
+            <span>وسام جديد: <span id="cel-badge-name"></span></span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btn-next-stage" onclick="playNextStage()" class="btn-3d btn-mint px-6 py-3 rounded-2xl font-black text-base">المرحلة التالية ⬅️</button>
+          <button onclick="replayStage()" class="btn-3d btn-sunny px-5 py-3 rounded-2xl font-bold text-base">إعادة المرحلة 🔄</button>
+          <button onclick="switchView('map')" class="btn-3d btn-white px-5 py-3 rounded-2xl font-bold text-base">خريطة المراحل 🗺️</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== العرض ٥: المتجر وغرفة ملابس بوم ==================== -->
+    <main id="view-shop" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-3xl p-4 sm:p-6 border-2 border-purple-200 shadow-xl space-y-5">
+        <!-- معاينة حية كبيرة لشخصية بوم -->
+        <div class="bg-gradient-to-l from-sky-50 via-purple-50 to-amber-50 border-2 border-purple-200 rounded-3xl p-4 flex flex-col sm:flex-row items-center gap-5">
+          <div class="flex flex-col items-center flex-shrink-0">
+            <div id="shop-preview-mascot" class="w-40 h-40 sm:w-44 sm:h-44 bg-white/85 rounded-3xl border-2 border-sky-200 shadow-inner p-2"></div>
+            <div id="shop-equipped-badge" class="mt-2 bg-purple-600 text-white text-xs font-black px-3.5 py-1 rounded-full shadow">
+              ٠ إكسسوارات يرتديها بوم معاً
+            </div>
+          </div>
+          <div class="flex-1 w-full space-y-3 text-center sm:text-right">
+            <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2">
+              <h2 class="text-xl sm:text-2xl font-black text-purple-900">🛍️ غرفة ملابس بوم السحرية</h2>
+              <span class="bg-yellow-100 border-2 border-yellow-300 px-3.5 py-1 rounded-2xl font-black text-yellow-800 text-sm">
+                عملاتك: <span id="shop-coins-val">٠</span> 🪙
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">
+              كل الإكسسوارات ذات الأماكن المختلفة (مثل التاج + النظارة + العباءة + ربطة العنق + العصا السحرية + الهالة) يمكنك إلباسها لـ بوم <strong>معاً في نفس الوقت</strong>!
+            </p>
+            <div id="shop-active-chips" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 min-h-[30px]"></div>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+              <button onclick="equipAllOwned()" class="btn-3d btn-mint px-4 py-2 rounded-2xl font-black text-xs sm:text-sm">✨ ارتداء كل المشتريات</button>
+              <button onclick="unequipAll()" class="btn-3d btn-white px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm text-slate-600">خلع الكل ✖️</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- شبكة عناصر المتجر -->
+        <div id="shop-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </main>
+
+    <!-- ==================== العرض ٦: أوسمة الشرف ==================== -->
+    <main id="view-medals" class="hidden space-y-4">
+      <div class="bg-white/95 rounded-3xl p-4 sm:p-6 border-2 border-amber-200 shadow-xl space-y-4">
+        <div class="text-center">
+          <h2 class="text-xl sm:text-2xl font-black text-amber-800">🏅 مجموعة أوسمة الشرف الـ ٨ في أرض الساعات</h2>
+          <p class="text-xs sm:text-sm font-bold text-slate-500 mt-1">أكمل المراحل واجمع الأوسمة اللامعة!</p>
+        </div>
+        <div id="medals-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ==================== نافذة تأكيد إعادة الضبط ==================== -->
+  <div id="modal-reset" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-rose-300 shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+      <div class="text-4xl">🔄</div>
+      <h3 class="text-xl font-black text-slate-800">هل تريد بدء المغامرة من جديد؟</h3>
+      <p class="text-sm font-bold text-slate-600">هل أنت متأكد أنك تريد مسح جميع النقاط والعملات والأوسمة والتمارين المحلولة؟</p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="confirmReset()" class="btn-3d btn-pink px-5 py-2.5 rounded-2xl font-black text-sm">نعم، امسح الكل</button>
+        <button onclick="closeResetModal()" class="btn-3d btn-white px-5 py-2.5 rounded-2xl font-bold text-sm">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       تحويل الأرقام إلى الأرقام العربية وتنسيق الوقت
+    ============================================================ */
+    const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+    function toAr(val) {
+      return String(val).replace(/\d/g, (d) => AR_DIGITS[Number(d)]);
+    }
+
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function formatDigital(h, m) {
+      return `${toAr(pad2(h))}:${toAr(pad2(m))}`;
+    }
+
+    const HOUR_NAMES = [
+      '',
+      'الواحدة',
+      'الثانية',
+      'الثالثة',
+      'الرابعة',
+      'الخامسة',
+      'السادسة',
+      'السابعة',
+      'الثامنة',
+      'التاسعة',
+      'العاشرة',
+      'الحادية عشرة',
+      'الثانية عشرة',
+    ];
+
+    /* تحويل الدقائق إلى كلمات عربية فصيحة بدون أي أرقام */
+    function minuteToArabicWords(m) {
+      const ones = ['', 'واحدة', 'اثنتان', 'ثلاث', 'أربع', 'خمس', 'ست', 'سبع', 'ثماني', 'تسع'];
+      const tens = ['', 'عشر', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون'];
+      if (m === 1) return 'دقيقة واحدة';
+      if (m === 2) return 'دقيقتان';
+      if (m >= 3 && m <= 10) return `${m === 10 ? 'عشر' : ones[m]} دقائق`;
+      if (m === 11) return 'إحدى عشرة دقيقة';
+      if (m === 12) return 'اثنتا عشرة دقيقة';
+      if (m >= 13 && m <= 19) return `${ones[m - 10]} عشرة دقيقة`;
+      const t = Math.floor(m / 10);
+      const o = m % 10;
+      if (o === 0) return `${tens[t]} دقيقة`;
+      return `${ones[o]} و${tens[t]} دقيقة`;
+    }
+
+    /* صياغة الوقت كتابياً باللغة العربية الفصيحة بدون أرقام */
+    function getSpokenArabicTime(h24, m, includePeriod = true) {
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      const nextH12 = (h12 % 12) + 1;
+      let period = '';
+      if (includePeriod) {
+        if (h24 >= 5 && h24 < 12) period = ' صباحاً';
+        else if (h24 === 12) period = ' ظهراً';
+        else if (h24 > 12 && h24 < 16) period = ' بعد الظهر';
+        else if (h24 >= 16 && h24 < 19) period = ' عصراً';
+        else period = ' ليلاً';
+      }
+
+      if (m === 0) return `الساعة ${HOUR_NAMES[h12]} تماماً${period}`;
+      if (m === 5) return `الساعة ${HOUR_NAMES[h12]} وخمس دقائق${period}`;
+      if (m === 10) return `الساعة ${HOUR_NAMES[h12]} وعشر دقائق${period}`;
+      if (m === 15) return `الساعة ${HOUR_NAMES[h12]} والربع${period}`;
+      if (m === 20) return `الساعة ${HOUR_NAMES[h12]} وعشرون دقيقة${period}`;
+      if (m === 25) return `الساعة ${HOUR_NAMES[h12]} وخمس وعشرون دقيقة${period}`;
+      if (m === 30) return `الساعة ${HOUR_NAMES[h12]} والنصف${period}`;
+      if (m === 35) return `الساعة ${HOUR_NAMES[h12]} وخمس وثلاثون دقيقة${period}`;
+      if (m === 40) return `الساعة ${HOUR_NAMES[h12]} وأربعون دقيقة${period}`;
+      if (m === 45) return `الساعة ${HOUR_NAMES[nextH12]} إلا ربعاً${period}`;
+      if (m === 50) return `الساعة ${HOUR_NAMES[h12]} وخمسون دقيقة${period}`;
+      if (m === 55) return `الساعة ${HOUR_NAMES[h12]} وخمس وخمسون دقيقة${period}`;
+      return `الساعة ${HOUR_NAMES[h12]} و${minuteToArabicWords(m)}${period}`;
+    }
+
+    /* ============================================================
+       محرك المؤثرات الصوتية باستخدام Web Audio API
+    ============================================================ */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {
+          console.warn('تعذر تشغيل الصوت:', e);
+        }
+      },
+      tone(freq, dur, type = 'sine', vol = 0.13, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (e) {
+          console.warn('خطأ في نغمة الصوت:', e);
+        }
+      },
+      tick() { this.tone(820, 0.04, 'triangle', 0.08); },
+      pop() { this.tone(540, 0.08, 'triangle', 0.13); },
+      correct() {
+        this.tone(523.25, 0.12, 'triangle', 0.15, 0);
+        this.tone(659.25, 0.12, 'triangle', 0.15, 0.09);
+        this.tone(783.99, 0.22, 'triangle', 0.17, 0.18);
+      },
+      wrong() {
+        this.tone(240, 0.15, 'sine', 0.11, 0);
+        this.tone(200, 0.2, 'sine', 0.11, 0.12);
+      },
+      coin() {
+        this.tone(987.77, 0.09, 'sine', 0.12, 0);
+        this.tone(1318.5, 0.2, 'sine', 0.12, 0.08);
+      },
+      magic() {
+        [440, 554, 659, 880, 1108].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.12, i * 0.06));
+      },
+      fanfare() {
+        [
+          { f: 523.25, d: 0.14, t: 0 },
+          { f: 659.25, d: 0.14, t: 0.13 },
+          { f: 783.99, d: 0.14, t: 0.26 },
+          { f: 1046.5, d: 0.42, t: 0.39 },
+        ].forEach((n) => this.tone(n.f, n.d, 'triangle', 0.17, n.t));
+      },
+    };
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      document.getElementById('btn-sound').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      if (SoundFX.enabled) SoundFX.pop();
+    }
+
+    /* ============================================================
+       ٦٠ تمريناً مصنفة في ٦ مراحل (١٠ تمارين دقيقة في كل مرحلة)
+    ============================================================ */
+    const STAGES = [
+      {
+        id: 1,
+        title: 'قرية العقارب (الساعة الكاملة)',
+        desc: 'قراءة وضبط الساعات الكاملة (٠٠ دقيقة)',
+        icon: '🏘️',
+        color: 'from-sky-400 to-blue-500',
+        border: 'border-sky-300',
+        medalId: 'full_hour_master',
+        questions: [
+          { type: 'read_mcq', h: 3, m: 0 },
+          { type: 'set_clock', h: 5, m: 0 },
+          { type: 'read_mcq', h: 7, m: 0 },
+          { type: 'set_clock', h: 2, m: 0 },
+          { type: 'read_mcq', h: 9, m: 0 },
+          { type: 'set_clock', h: 12, m: 0 },
+          { type: 'read_mcq', h: 4, m: 0 },
+          { type: 'set_clock', h: 8, m: 0 },
+          { type: 'read_mcq', h: 11, m: 0 },
+          { type: 'set_clock', h: 6, m: 0 },
+        ],
+      },
+      {
+        id: 2,
+        title: 'سهل أنصاف الساعات (النصف / ٣٠ دقيقة)',
+        desc: 'العقرب الطويل على ٦ والعقرب القصير بين رقمين!',
+        icon: '🌻',
+        color: 'from-emerald-400 to-teal-500',
+        border: 'border-emerald-300',
+        medalId: 'half_hour_hero',
+        questions: [
+          { type: 'read_mcq', h: 2, m: 30 },
+          { type: 'set_clock', h: 4, m: 30 },
+          { type: 'read_mcq', h: 7, m: 30 },
+          { type: 'set_clock', h: 1, m: 30 },
+          { type: 'read_mcq', h: 8, m: 30 },
+          { type: 'set_clock', h: 10, m: 30 },
+          { type: 'read_mcq', h: 5, m: 30 },
+          { type: 'set_clock', h: 11, m: 30 },
+          { type: 'read_mcq', h: 3, m: 30 },
+          { type: 'set_clock', h: 9, m: 30 },
+        ],
+      },
+      {
+        id: 3,
+        title: 'تلة أرباع الساعات (١٥ و٤٥ دقيقة)',
+        desc: 'وربع (على ٣) وإلا ربعاً (على ٩)',
+        icon: '⛰️',
+        color: 'from-amber-400 to-orange-500',
+        border: 'border-amber-300',
+        medalId: 'quarter_explorer',
+        questions: [
+          { type: 'read_mcq', h: 3, m: 15 },
+          { type: 'set_clock', h: 6, m: 15 },
+          { type: 'read_mcq', h: 4, m: 45 },
+          { type: 'set_clock', h: 2, m: 45 },
+          { type: 'read_mcq', h: 8, m: 15 },
+          { type: 'set_clock', h: 9, m: 45 },
+          { type: 'read_mcq', h: 11, m: 15 },
+          { type: 'set_clock', h: 5, m: 15 },
+          { type: 'read_mcq', h: 7, m: 45 },
+          { type: 'set_clock', h: 1, m: 45 },
+        ],
+      },
+      {
+        id: 4,
+        title: 'غابة الخمس دقائق (العدّ خمسات)',
+        desc: 'العدّ خمسات على وجه الساعة (١٠، ٢٠، ٣٥، ٥٠...)',
+        icon: '🌲',
+        color: 'from-purple-400 to-violet-600',
+        border: 'border-purple-300',
+        medalId: 'five_min_speedster',
+        questions: [
+          { type: 'read_mcq', h: 4, m: 10 },
+          { type: 'set_clock', h: 6, m: 20 },
+          { type: 'read_mcq', h: 9, m: 35 },
+          { type: 'set_clock', h: 1, m: 50 },
+          { type: 'read_mcq', h: 10, m: 55 },
+          { type: 'set_clock', h: 3, m: 25 },
+          { type: 'read_mcq', h: 7, m: 40 },
+          { type: 'set_clock', h: 5, m: 5 },
+          { type: 'read_mcq', h: 2, m: 20 },
+          { type: 'set_clock', h: 8, m: 50 },
+        ],
+      },
+      {
+        id: 5,
+        title: 'مدينة الشمس والقمر (بعد الظهر و٢٤ ساعة)',
+        desc: 'القاعدة السحرية +١٢ لساعات بعد الظهر والليل!',
+        icon: '🌇',
+        color: 'from-pink-400 to-rose-500',
+        border: 'border-pink-300',
+        medalId: 'sun_moon_guardian',
+        questions: [
+          { type: 'read_mcq', h: 14, m: 0, is24h: true, scene: '☀️ بعد الظهر' },
+          { type: 'set_clock', h: 15, m: 30, is24h: true, scene: '☀️ بعد الظهر' },
+          { type: 'read_mcq', h: 16, m: 15, is24h: true, scene: '🌇 عصراً' },
+          { type: 'set_clock', h: 18, m: 0, is24h: true, scene: '🌇 عصراً' },
+          { type: 'read_mcq', h: 19, m: 45, is24h: true, scene: '🌙 ليلاً' },
+          { type: 'set_clock', h: 20, m: 30, is24h: true, scene: '🌙 ليلاً' },
+          { type: 'read_mcq', h: 13, m: 20, is24h: true, scene: '☀️ بعد الظهر' },
+          { type: 'set_clock', h: 21, m: 15, is24h: true, scene: '🌙 ليلاً' },
+          { type: 'read_mcq', h: 22, m: 0, is24h: true, scene: '🌙 ليلاً' },
+          { type: 'set_clock', h: 17, m: 45, is24h: true, scene: '🌇 عصراً' },
+        ],
+      },
+      {
+        id: 6,
+        title: 'قلعة حراس الزمن (مسائل من يومنا)',
+        desc: 'حساب المدة الزمنية وحل قصص ممتعة من الحياة اليومية!',
+        icon: '🏰',
+        color: 'from-indigo-500 to-fuchsia-600',
+        border: 'border-indigo-300',
+        medalId: 'grand_timekeeper',
+        questions: [
+          { type: 'story', mode: 'set_clock', emoji: '🎒', startH: 8, startM: 0, h: 9, m: 0, text: 'بدأت الحصة الأولى في المدرسة الساعة الثامنة تماماً واستمرت ساعة واحدة. في أي ساعة يرنّ جرس الاستراحة؟' },
+          { type: 'story', mode: 'read_mcq', emoji: '🎨', startH: 3, startM: 0, h: 3, m: 30, text: 'بدأت سارة بالرسم الساعة الثالثة تماماً ورسمت لمدة نصف ساعة. في أي ساعة انتهت؟' },
+          { type: 'story', mode: 'set_clock', emoji: '🛝', startH: 5, startM: 0, h: 7, m: 0, text: 'ذهب علي إلى الحديقة الساعة الخامسة تماماً ولعب لمدة ساعتين. في أي ساعة عاد إلى البيت؟' },
+          { type: 'story', mode: 'read_mcq', emoji: '📺', startH: 4, startM: 15, h: 4, m: 30, text: 'بدأ فيلم الكرتون الساعة الرابعة والربع واستمر ربع ساعة. في أي ساعة انتهى؟' },
+          { type: 'story', mode: 'set_clock', emoji: '🍲', startH: 8, startM: 30, h: 9, m: 0, text: 'بدأت العائلة بتناول العشاء الساعة الثامنة والنصف واستغرق ذلك نصف ساعة. في أي ساعة انتهوا؟' },
+          { type: 'story', mode: 'read_mcq', emoji: '📖', startH: 6, startM: 0, h: 6, m: 45, text: 'قرأ رضا قصة ممتعة الساعة السادسة تماماً. كم تكون الساعة بعد خمس وأربعين دقيقة؟' },
+          { type: 'story', mode: 'set_clock', emoji: '⚽', startH: 10, startM: 15, h: 11, m: 15, text: 'بدأت مباراة كرة القدم الساعة العاشرة والربع واستمرت ساعة واحدة. في أي ساعة انتهت؟' },
+          { type: 'story', mode: 'read_mcq', emoji: '🧁', startH: 2, startM: 30, h: 3, m: 0, text: 'وضعت أمي الكعكة في الفرن الساعة الثانية والنصف. في أي ساعة تصبح الكعكة جاهزة بعد نصف ساعة؟' },
+          { type: 'story', mode: 'set_clock', emoji: '🚲', startH: 4, startM: 45, h: 5, m: 0, text: 'ركبت منى الدراجة الساعة الخامسة إلا ربعاً واستراحت بعد ربع ساعة. كم أصبحت الساعة؟' },
+          { type: 'story', mode: 'read_mcq', emoji: '😴', startH: 9, startM: 0, h: 10, m: 30, text: 'نظّف كريم أسنانه الساعة التاسعة تماماً ليلاً ونام بعد ساعة ونصف. في أي ساعة نام؟' },
+        ],
+      },
+    ];
+
+    /* ٨ أوسمة شرف */
+    const MEDALS = [
+      { id: 'first_tick', name: 'أول تكتكة', icon: '⏱️', desc: 'أجبت بشكل صحيح على أول تمرين ساعة!' },
+      { id: 'full_hour_master', name: 'أستاذ الساعة الكاملة', icon: '🏘️', desc: 'أنهيت المرحلة ١ (الساعة الكاملة)' },
+      { id: 'half_hour_hero', name: 'بطل نصف الساعة', icon: '🌻', desc: 'أنهيت المرحلة ٢ (أنصاف الساعات)' },
+      { id: 'quarter_explorer', name: 'مستكشف ربع الساعة', icon: '⛰️', desc: 'أنهيت المرحلة ٣ (أرباع الساعات)' },
+      { id: 'five_min_speedster', name: 'سريع الخمس دقائق', icon: '🌲', desc: 'أنهيت المرحلة ٤ (العدّ خمسات)' },
+      { id: 'sun_moon_guardian', name: 'حارس الشمس والقمر', icon: '🌇', desc: 'أنهيت المرحلة ٥ (نظام ٢٤ ساعة)' },
+      { id: 'grand_timekeeper', name: 'حارس الزمن العظيم', icon: '👑', desc: 'أنهيت المرحلة ٦ أو حللت جميع الـ ٦٠ تمريناً!' },
+      { id: 'time_fashionista', name: 'أنيق الزمن', icon: '✨', desc: 'ألبست بوم ٣ إكسسوارات أو أكثر في وقت واحد!' },
+    ];
+
+    /* متجر إكسسوارات بوم بأماكن مستقلة */
+    const SHOP_ITEMS = [
+      { id: 'bowtie', name: 'ربطة عنق ملونة', icon: '🎀', price: 25, slot: 'neck', slotLabel: 'الرقبة' },
+      { id: 'sunglasses', name: 'نظارة شمسية رائعة', icon: '🕶️', price: 30, slot: 'eyes', slotLabel: 'العينان' },
+      { id: 'crown', name: 'تاج ملك الزمن الذهبي', icon: '👑', price: 40, slot: 'head', slotLabel: 'الرأس' },
+      { id: 'wizard_hat', name: 'قبعة ساحر الزمن', icon: '🧙‍♂️', price: 45, slot: 'head', slotLabel: 'الرأس' },
+      { id: 'cape', name: 'عباءة البطل الحمراء', icon: '🦸', price: 50, slot: 'back', slotLabel: 'الظهر' },
+      { id: 'hourglass', name: 'ساعة رملية ذهبية سحرية', icon: '⏳', price: 55, slot: 'hand', slotLabel: 'اليد' },
+      { id: 'wand', name: 'عصا النجوم السحرية', icon: '🪄', price: 60, slot: 'hand', slotLabel: 'اليد' },
+      { id: 'aura', name: 'هالة النجوم المتلألئة', icon: '✨', price: 70, slot: 'aura', slotLabel: 'الخلفية' },
+    ];
+
+    /* ============================================================
+       حالة اللعبة والحفظ في localStorage
+    ============================================================ */
+    const STORAGE_KEY = 'clock_adventure_grade2_ar_student_v1';
+    let state = {
+      unlockedStage: 1,
+      stageStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+      solvedIds: [],
+      coins: 0,
+      ownedItems: [],
+      equippedItems: [],
+      medals: [],
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {
+        console.warn('خطأ في قراءة الذاكرة:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('خطأ في حفظ الذاكرة:', e);
+      }
+    }
+
+    /* ============================================================
+       شخصية بوم بصيغة SVG مع طبقات متعددة للإكسسوارات
+    ============================================================ */
+    function renderMascotSVG(equipped = [], mood = 'happy', sizeClass = 'w-full h-full') {
+      const has = (id) => equipped.includes(id);
+
+      let eyesSVG = `
+        <circle cx="38" cy="48" r="8" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+        <circle cx="62" cy="48" r="8" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+        <circle cx="39" cy="48" r="4" fill="#1e293b"/>
+        <circle cx="61" cy="48" r="4" fill="#1e293b"/>
+        <circle cx="40.5" cy="46.5" r="1.5" fill="#ffffff"/>
+        <circle cx="62.5" cy="46.5" r="1.5" fill="#ffffff"/>
+      `;
+      if (mood === 'cheering') {
+        eyesSVG = `
+          <path d="M31 49 Q38 41 45 49" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M55 49 Q62 41 69 49" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+        `;
+      } else if (mood === 'thinking') {
+        eyesSVG = `
+          <circle cx="38" cy="48" r="8" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="62" cy="48" r="8" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="38" cy="45" r="3.8" fill="#1e293b"/>
+          <circle cx="62" cy="45" r="3.8" fill="#1e293b"/>
+        `;
+      }
+
+      const auraSVG = has('aura')
+        ? `
+          <circle cx="50" cy="54" r="45" fill="url(#clockAuraGrad)" opacity="0.55"/>
+          <circle cx="50" cy="54" r="43" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4" opacity="0.85"/>
+          <text x="6" y="23" font-size="11" class="twinkle-star">⭐</text>
+          <text x="82" y="24" font-size="10" class="twinkle-star" style="animation-delay:0.4s">✨</text>
+          <text x="7" y="83" font-size="10" class="twinkle-star" style="animation-delay:0.8s">✨</text>
+          <text x="82" y="85" font-size="11" class="twinkle-star" style="animation-delay:0.2s">⭐</text>
+        `
+        : '';
+
+      const capeBackSVG = has('cape')
+        ? `<path d="M24 58 L8 95 L50 86 L92 95 L76 58 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="2.2"/>`
+        : '';
+
+      const capeClaspSVG = has('cape')
+        ? `
+          <path d="M33 61 Q50 67 67 61" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="50" cy="64" r="3.8" fill="#facc15" stroke="#b45309" stroke-width="1.5"/>
+        `
+        : '';
+
+      const bowtieSVG = has('bowtie')
+        ? `
+          <path d="M37 64 L50 70 L37 76 Z" fill="#ec4899" stroke="#9d174d" stroke-width="1.5"/>
+          <path d="M63 64 L50 70 L63 76 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+          <circle cx="50" cy="70" r="3.5" fill="#facc15" stroke="#b45309" stroke-width="1.3"/>
+        `
+        : '';
+
+      const sunglassesSVG = has('sunglasses')
+        ? `
+          <rect x="27" y="41" width="20" height="13" rx="4.5" fill="#0f172a" stroke="#facc15" stroke-width="2.2"/>
+          <rect x="53" y="41" width="20" height="13" rx="4.5" fill="#0f172a" stroke="#facc15" stroke-width="2.2"/>
+          <line x1="47" y1="47" x2="53" y2="47" stroke="#facc15" stroke-width="2.6"/>
+          <line x1="30" y1="45" x2="36" y2="45" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+          <line x1="56" y1="45" x2="62" y2="45" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+        `
+        : '';
+
+      let headSVG = '';
+      if (has('crown')) {
+        headSVG = `
+          <path d="M33 27 L37 11 L45 19 L50 8 L55 19 L63 11 L67 27 Z" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+          <circle cx="50" cy="21" r="2.2" fill="#ef4444"/>
+          <circle cx="40" cy="22" r="1.8" fill="#38bdf8"/>
+          <circle cx="60" cy="22" r="1.8" fill="#38bdf8"/>
+        `;
+      } else if (has('wizard_hat')) {
+        headSVG = `
+          <ellipse cx="50" cy="26" rx="26" ry="6" fill="#6d28d9" stroke="#4c1d95" stroke-width="2"/>
+          <path d="M33 25 L50 2 L67 25 Z" fill="#7c3aed" stroke="#4c1d95" stroke-width="2"/>
+          <path d="M36 22 Q50 26 64 22" fill="none" stroke="#facc15" stroke-width="2.5"/>
+          <text x="45.5" y="18" font-size="9" fill="#fde047">★</text>
+        `;
+      }
+
+      let handSVG = '';
+      if (has('wand')) {
+        handSVG = `
+          <line x1="80" y1="68" x2="94" y2="38" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+          <polygon points="94,29 96.5,35 102,35.5 97.5,39 99,44.5 94,41 89,44.5 90.5,39 86,35.5 91.5,35" fill="#facc15" stroke="#b45309" stroke-width="1.2"/>
+        `;
+      } else if (has('hourglass')) {
+        handSVG = `
+          <rect x="81" y="42" width="16" height="3" rx="1.5" fill="#b45309"/>
+          <rect x="81" y="65" width="16" height="3" rx="1.5" fill="#b45309"/>
+          <path d="M83 45 L95 45 L89 55 L95 65 L83 65 L89 55 Z" fill="#fef08a" stroke="#d97706" stroke-width="1.8"/>
+          <path d="M85 65 L93 65 L89 59 Z" fill="#f59e0b"/>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 105 102" class="${sizeClass} drop-shadow-md ${mood === 'cheering' ? 'animate-cheer' : ''}">
+          <defs>
+            <radialGradient id="clockAuraGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/>
+              <stop offset="70%" stop-color="#c084fc" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#c084fc" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          ${auraSVG}
+          ${capeBackSVG}
+          <ellipse cx="50" cy="60" rx="31" ry="29" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5"/>
+          <ellipse cx="50" cy="68" rx="19" ry="17" fill="#e0f2fe"/>
+          <path d="M25 37 L21 23 L35 29 Z" fill="#0284c7"/>
+          <path d="M75 37 L79 23 L65 29 Z" fill="#0284c7"/>
+          <ellipse cx="21" cy="62" rx="8" ry="14" fill="#0ea5e9" stroke="#0284c7" stroke-width="2" transform="${mood === 'cheering' ? 'rotate(35 21 62)' : 'rotate(12 21 62)'}"/>
+          <ellipse cx="79" cy="62" rx="8" ry="14" fill="#0ea5e9" stroke="#0284c7" stroke-width="2" transform="${mood === 'cheering' ? 'rotate(-35 79 62)' : 'rotate(-12 79 62)'}"/>
+          <circle cx="29" cy="56" r="4.5" fill="#f9a8d4" opacity="0.7"/>
+          <circle cx="71" cy="56" r="4.5" fill="#f9a8d4" opacity="0.7"/>
+          ${eyesSVG}
+          <path d="M45 55 L55 55 L50 62.5 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M38 88 L35 94 M41 88 L41 94 M59 88 L59 94 M62 88 L65 94" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+          ${capeClaspSVG}
+          ${bowtieSVG}
+          ${sunglassesSVG}
+          ${headSVG}
+          ${handSVG}
+        </svg>
+      `;
+    }
+
+    function renderAllMascots(mood = 'happy') {
+      const svg = renderMascotSVG(state.equippedItems, mood);
+      const hdr = document.getElementById('hdr-mascot');
+      const bar = document.getElementById('bar-mascot');
+      const cel = document.getElementById('cel-mascot');
+      const shp = document.getElementById('shop-preview-mascot');
+      if (hdr) hdr.innerHTML = svg;
+      if (bar) bar.innerHTML = svg;
+      if (cel) cel.innerHTML = renderMascotSVG(state.equippedItems, 'cheering');
+      if (shp) shp.innerHTML = renderMascotSVG(state.equippedItems, mood);
+    }
+
+    function setMascotSpeech(text, mood = 'happy') {
+      const speechEl = document.getElementById('mascot-speech');
+      if (speechEl) speechEl.textContent = text;
+      renderAllMascots(mood);
+    }
+
+    function petMascot() {
+      SoundFX.pop();
+      const lines = [
+        'تك تاك! هاها، هذا يدغدغني! 😄',
+        'تذكّر دائماً: العقرب القصير للساعات والعقرب الطويل للدقائق! ⏰',
+        'كل رقم على الساعة يساوي ٥ دقائق! هيا نعدّ خمسات معاً! ✨',
+      ];
+      setMascotSpeech(lines[Math.floor(Math.random() * lines.length)], 'cheering');
+    }
+
+    /* ============================================================
+       بناء وإدارة الساعة التناظرية التفاعلية بصيغة SVG
+    ============================================================ */
+    function buildClockSVG(hour, minute, options = {}) {
+      const {
+        interactive = false,
+        show5Min = false,
+        showSector = false,
+        id = 'svg-clock',
+      } = options;
+
+      const cx = 130;
+      const cy = 130;
+      const rOuter = 104;
+
+      // قطاع دائري ملون لإظهار الدقائق المنقضية من الساعة
+      let sectorSVG = '';
+      if (showSector && minute > 0) {
+        const angleRad = ((minute * 6 - 90) * Math.PI) / 180;
+        const x2 = cx + 88 * Math.cos(angleRad);
+        const y2 = cy + 88 * Math.sin(angleRad);
+        const largeArc = minute > 30 ? 1 : 0;
+        sectorSVG = `<path d="M ${cx} ${cy} L ${cx} ${cy - 88} A 88 88 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="#bae6fd" opacity="0.55"/>`;
+      }
+
+      // خطوط التدريج لـ ٦٠ دقيقة والأرقام من ١ إلى ١٢
+      let ticksSVG = '';
+      let numsSVG = '';
+      let helper5SVG = '';
+
+      for (let i = 0; i < 60; i++) {
+        const deg = i * 6;
+        const rad = ((deg - 90) * Math.PI) / 180;
+        const isHour = i % 5 === 0;
+        const r1 = isHour ? 92 : 97;
+        const r2 = 102;
+        const x1 = cx + r1 * Math.cos(rad);
+        const y1 = cy + r1 * Math.sin(rad);
+        const x2 = cx + r2 * Math.cos(rad);
+        const y2 = cy + r2 * Math.sin(rad);
+        ticksSVG += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isHour ? '#0f172a' : '#94a3b8'}" stroke-width="${isHour ? 3 : 1.4}" stroke-linecap="round"/>`;
+
+        if (isHour) {
+          const hNum = i === 0 ? 12 : i / 5;
+          const nx = cx + 76 * Math.cos(rad);
+          const ny = cy + 76 * Math.sin(rad) + 6;
+          numsSVG += `<text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" text-anchor="middle" font-size="18" font-weight="900" fill="#1e293b">${toAr(hNum)}</text>`;
+
+          if (show5Min) {
+            const hx = cx + 117 * Math.cos(rad);
+            const hy = cy + 117 * Math.sin(rad) + 4.5;
+            helper5SVG += `
+              <circle cx="${hx.toFixed(1)}" cy="${(hy - 4.5).toFixed(1)}" r="11" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="${hx.toFixed(1)}" y="${hy.toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#0369a1">${toAr(pad2(i))}</text>
+            `;
+          }
+        }
+      }
+
+      // الزاوية الدقيقة والمتناسبة للعقربين
+      const minAngle = minute * 6;
+      const hourAngle = (hour % 12) * 30 + (minute / 60) * 30;
+
+      return `
+        <svg id="${id}" viewBox="0 0 260 260" class="w-full h-full drop-shadow-md ${interactive ? 'interactive-clock-svg' : ''}">
+          <!-- حلقة دليل الـ ٥ دقائق -->
+          ${helper5SVG}
+          <!-- الإطار الخارجي للساعة -->
+          <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#ffffff" stroke="#38bdf8" stroke-width="7"/>
+          <circle cx="${cx}" cy="${cy}" r="100" fill="none" stroke="#e0f2fe" stroke-width="2"/>
+          <!-- قطاع الدقائق المنقضية -->
+          ${sectorSVG}
+          <!-- التدريجات والأرقام -->
+          ${ticksSVG}
+          ${numsSVG}
+          <!-- العقرب القصير للساعات (برتقالي) -->
+          <g transform="rotate(${hourAngle} ${cx} ${cy})">
+            <line x1="${cx}" y1="${cy + 10}" x2="${cx}" y2="${cy - 54}" stroke="#ea580c" stroke-width="8.5" stroke-linecap="round"/>
+            <circle cx="${cx}" cy="${cy - 54}" r="4.5" fill="#fb923c"/>
+          </g>
+          <!-- العقرب الطويل للدقائق (أزرق سماوي) -->
+          <g transform="rotate(${minAngle} ${cx} ${cy})">
+            <line x1="${cx}" y1="${cy + 12}" x2="${cx}" y2="${cy - 82}" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="${cx}" cy="${cy - 82}" r="4.5" fill="#38bdf8"/>
+          </g>
+          <!-- المحور المركزي -->
+          <circle cx="${cx}" cy="${cy}" r="8" fill="#1e293b"/>
+          <circle cx="${cx}" cy="${cy}" r="3.5" fill="#facc15"/>
+        </svg>
+      `;
+    }
+
+    /* تفعيل سحب العقارب بالفأرة أو اللمس */
+    function attachClockDrag(svgId, getTime, setTime) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      let dragging = false;
+      let dragMode = 'minute';
+      let lastMinute = getTime().m;
+
+      function getPointerAngleAndDist(e) {
+        const rect = svg.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+        if (deg < 0) deg += 360;
+        const distRatio = Math.hypot(dx, dy) / (rect.width / 2);
+        return { deg, distRatio };
+      }
+
+      svg.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        svg.setPointerCapture(e.pointerId);
+        dragging = true;
+        const { deg, distRatio } = getPointerAngleAndDist(e);
+        const cur = getTime();
+        lastMinute = cur.m;
+
+        const hourDeg = ((cur.h % 12) * 30 + (cur.m / 60) * 30) % 360;
+        const minDeg = (cur.m * 6) % 360;
+        const diffH = Math.min(Math.abs(deg - hourDeg), 360 - Math.abs(deg - hourDeg));
+        const diffM = Math.min(Math.abs(deg - minDeg), 360 - Math.abs(deg - minDeg));
+
+        if (distRatio < 0.56 && diffH < 28 && diffH < diffM) {
+          dragMode = 'hour';
+        } else {
+          dragMode = 'minute';
+        }
+        handleMove(e);
+      });
+
+      function handleMove(e) {
+        if (!dragging) return;
+        const { deg } = getPointerAngleAndDist(e);
+        const cur = getTime();
+
+        if (dragMode === 'hour') {
+          let newH12 = Math.round(deg / 30) % 12;
+          if (newH12 === 0) newH12 = 12;
+          const isPM = cur.h >= 12;
+          let newH24 = isPM ? (newH12 === 12 ? 12 : newH12 + 12) : (newH12 === 12 ? 0 : newH12);
+          if (newH24 !== cur.h) {
+            SoundFX.tick();
+            setTime(newH24, cur.m);
+          }
+        } else {
+          let snappedMin = (Math.round(deg / 30) * 5) % 60;
+          if (snappedMin !== lastMinute) {
+            let newH = cur.h;
+            if (lastMinute >= 45 && snappedMin <= 15) {
+              newH = (cur.h + 1) % 24;
+            } else if (lastMinute <= 15 && snappedMin >= 45) {
+              newH = (cur.h + 23) % 24;
+            }
+            lastMinute = snappedMin;
+            SoundFX.tick();
+            setTime(newH, snappedMin);
+          }
+        }
+      }
+
+      svg.addEventListener('pointermove', handleMove);
+      svg.addEventListener('pointerup', () => { dragging = false; });
+      svg.addEventListener('pointercancel', () => { dragging = false; });
+    }
+
+    /* ============================================================
+       التنقل بين العروض وتحديث الشريط العلوي (HUD)
+    ============================================================ */
+    let currentView = 'map';
+
+    function switchView(view) {
+      SoundFX.pop();
+      currentView = view;
+      ['map', 'lab', 'game', 'celebration', 'shop', 'medals'].forEach((v) => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.add('hidden');
+      });
+      const activeEl = document.getElementById('view-' + view);
+      if (activeEl) activeEl.classList.remove('hidden');
+
+      ['map', 'lab', 'shop', 'medals'].forEach((t) => {
+        const btn = document.getElementById('nav-' + t);
+        if (!btn) return;
+        if (t === view) {
+          btn.className = 'nav-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white shadow flex items-center justify-center gap-1.5';
+        } else {
+          btn.className = 'nav-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm text-slate-700 hover:bg-amber-100 flex items-center justify-center gap-1.5';
+        }
+      });
+
+      if (view === 'map') {
+        renderMap();
+        setMascotSpeech('أي منطقة من أرض الساعات تريد أن تستكشفها الآن؟ اضغط على ابدأ!', 'happy');
+      } else if (view === 'lab') {
+        renderLab();
+        setMascotSpeech('هذا هو مختبر الساعة! حرّك العقارب وجرّب أوقات الصباح وبعد الظهر! 🧪', 'happy');
+      } else if (view === 'shop') {
+        renderShop();
+        setMascotSpeech('أهلاً بك في غرفة ملابسي! يمكنك إلباسي عدة هدايا في نفس الوقت! ✨', 'cheering');
+      } else if (view === 'medals') {
+        renderMedals();
+        setMascotSpeech('هذه مجموعة أوسمة الشرف الخاصة بك! لكل مرحلة وسام رائع! 🏅', 'happy');
+      }
+    }
+
+    function updateHUD() {
+      const totalStars = Object.values(state.stageStars).reduce((a, b) => a + b, 0);
+      const solved = state.solvedIds.length;
+      document.getElementById('hdr-stars').textContent = toAr(totalStars);
+      document.getElementById('hdr-coins').textContent = toAr(state.coins);
+      document.getElementById('hdr-solved').textContent = toAr(solved);
+      document.getElementById('map-solved-count').textContent = toAr(solved);
+      document.getElementById('map-solved-bar').style.width = `${Math.min(100, (solved / 60) * 100)}%`;
+    }
+
+    function renderMap() {
+      const grid = document.getElementById('stages-grid');
+      grid.innerHTML = '';
+
+      STAGES.forEach((st) => {
+        const unlocked = st.id <= state.unlockedStage;
+        const stars = state.stageStars[st.id] || 0;
+        const solvedInStage = state.solvedIds.filter((id) => id.startsWith(`${st.id}-`)).length;
+
+        let starsHTML = '';
+        for (let i = 1; i <= 3; i++) {
+          starsHTML += `<span class="text-lg ${i <= stars ? 'opacity-100' : 'opacity-25 grayscale'}">⭐</span>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = `rounded-3xl p-4 border-4 ${unlocked ? st.border + ' bg-white shadow-lg hover:-translate-y-1 transition-transform' : 'border-slate-200 bg-slate-100/80 opacity-80'} flex flex-col justify-between gap-3`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${unlocked ? st.color : 'from-slate-300 to-slate-400'} flex items-center justify-center text-3xl shadow-md text-white">
+              ${unlocked ? st.icon : '🔒'}
+            </div>
+            <div class="flex flex-col items-end gap-1">
+              <div class="flex items-center gap-0.5 bg-amber-50 px-2 py-0.5 rounded-xl border border-amber-200">${starsHTML}</div>
+              <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">تم حل ${toAr(solvedInStage)} من ١٠</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-slate-400">المرحلة ${toAr(st.id)}</div>
+            <h3 class="text-base font-black text-slate-800">${st.title}</h3>
+            <p class="text-xs font-semibold text-slate-500 mt-1">${st.desc}</p>
+          </div>
+          <button ${unlocked ? `onclick="startStage(${st.id})"` : 'disabled'}
+            class="w-full py-2.5 rounded-2xl font-black text-sm btn-3d ${unlocked ? 'btn-sky' : 'bg-slate-300 text-slate-500'}">
+            ${unlocked ? (solvedInStage > 0 ? 'متابعة / إعادة المرحلة 🎮' : 'ابدأ المغامرة 🚀') : 'مقفلة 🔒'}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    /* ============================================================
+       مختبر الساعة السحرية
+    ============================================================ */
+    let labTime = { h: 3, m: 0, showHelper: true };
+
+    function renderLab() {
+      const wrap = document.getElementById('lab-clock-wrap');
+      wrap.innerHTML = buildClockSVG(labTime.h, labTime.m, {
+        interactive: true,
+        show5Min: labTime.showHelper,
+        showSector: true,
+        id: 'lab-svg-clock',
+      });
+      attachClockDrag('lab-svg-clock', () => ({ h: labTime.h, m: labTime.m }), (nh, nm) => {
+        labTime.h = nh;
+        labTime.m = nm;
+        renderLab();
+      });
+
+      document.getElementById('lab-digital').textContent = formatDigital(labTime.h, labTime.m);
+      document.getElementById('lab-spoken').textContent = getSpokenArabicTime(labTime.h, labTime.m, true);
+
+      const isPM = labTime.h >= 12;
+      const ampmBtn = document.getElementById('lab-ampm-btn');
+      if (isPM) {
+        ampmBtn.className = 'btn-3d btn-purple px-4 py-2 rounded-2xl font-black text-sm flex items-center gap-1.5';
+        ampmBtn.innerHTML = '<span>🌙</span><span>بعد الظهر / ليلاً (نظام ٢٤ ساعة)</span>';
+      } else {
+        ampmBtn.className = 'btn-3d btn-sunny px-4 py-2 rounded-2xl font-black text-sm flex items-center gap-1.5';
+        ampmBtn.innerHTML = '<span>☀️</span><span>صباحاً (قبل الظهر)</span>';
+      }
+
+      const helperBtn = document.getElementById('lab-helper-btn');
+      helperBtn.textContent = labTime.showHelper ? 'دليل الـ ٥ دقائق ✓' : 'دليل الـ ٥ دقائق';
+
+      // بطاقة الليل والنهار وقاعدة +١٢
+      const dnCard = document.getElementById('lab-daynight-card');
+      const pBadge = document.getElementById('lab-period-badge');
+      const h24Badge = document.getElementById('lab-24h-badge');
+      const ruleText = document.getElementById('lab-rule-text');
+      const h12 = labTime.h % 12 === 0 ? 12 : labTime.h % 12;
+
+      if (labTime.h >= 5 && labTime.h < 12) {
+        dnCard.className = 'rounded-2xl p-3.5 border-2 bg-amber-50 border-amber-300 text-amber-900';
+        pBadge.textContent = '🌅 الصباح';
+        h24Badge.textContent = 'قبل الظهر';
+        ruleText.textContent = `في ساعات الصباح يكون رقم الساعة هو نفسه الرقم الذي يشير إليه العقرب القصير (${toAr(labTime.h)}).`;
+      } else if (labTime.h === 12) {
+        dnCard.className = 'rounded-2xl p-3.5 border-2 bg-yellow-50 border-yellow-400 text-yellow-900';
+        pBadge.textContent = '☀️ الظهر';
+        h24Badge.textContent = 'الساعة ١٢ ظهراً';
+        ruleText.textContent = 'الساعة ١٢ ظهراً هي منتصف النهار، وبعدها تبدأ ساعات بعد الظهر (١٣، ١٤، ١٥...)!';
+      } else if (labTime.h > 12 && labTime.h < 19) {
+        dnCard.className = 'rounded-2xl p-3.5 border-2 bg-orange-50 border-orange-300 text-orange-900';
+        pBadge.textContent = labTime.h < 16 ? '☀️ بعد الظهر' : '🌇 العصر';
+        h24Badge.textContent = 'قاعدة +١٢';
+        ruleText.textContent = `قاعدة بعد الظهر: ${toAr(h12)} + ١٢ = ${toAr(labTime.h)} ← فتصبح في الساعة الرقمية ${formatDigital(labTime.h, labTime.m)}!`;
+      } else {
+        dnCard.className = 'rounded-2xl p-3.5 border-2 bg-indigo-50 border-indigo-300 text-indigo-900';
+        pBadge.textContent = '🌙 الليل';
+        h24Badge.textContent = 'قاعدة +١٢';
+        ruleText.textContent = labTime.h === 0
+          ? 'الساعة ٠٠:٠٠ هي منتصف الليل وبداية يوم جديد!'
+          : `قاعدة الليل: ${toAr(h12)} + ١٢ = ${toAr(labTime.h)} ← فتصبح في الساعة الرقمية ${formatDigital(labTime.h, labTime.m)}!`;
+      }
+    }
+
+    function toggleLabPeriod() {
+      SoundFX.pop();
+      labTime.h = (labTime.h + 12) % 24;
+      renderLab();
+    }
+
+    function setLabPreset(h, m) {
+      SoundFX.pop();
+      const isPM = labTime.h >= 12;
+      labTime.h = isPM ? (h % 12) + 12 : h % 12;
+      labTime.m = m;
+      renderLab();
+    }
+
+    function stepLabTime(deltaMin) {
+      SoundFX.tick();
+      let total = (labTime.h * 60 + labTime.m + deltaMin + 1440) % 1440;
+      labTime.h = Math.floor(total / 60);
+      labTime.m = total % 60;
+      renderLab();
+    }
+
+    function toggleLabHelper() {
+      SoundFX.pop();
+      labTime.showHelper = !labTime.showHelper;
+      renderLab();
+    }
+
+    /* ============================================================
+       محرك لعب المراحل (٦٠ تمريناً)
+    ============================================================ */
+    let game = {
+      stageId: 1,
+      qIndex: 0,
+      firstTryCount: 0,
+      hadMistake: false,
+      locked: false,
+      showHelper: false,
+      userH: 12,
+      userM: 0,
+    };
+
+    function startStage(stageId) {
+      if (stageId > state.unlockedStage) {
+        SoundFX.wrong();
+        setMascotSpeech('هذه المرحلة مقفلة! أكمل المرحلة السابقة أولاً لفتحها! 🔒', 'thinking');
+        return;
+      }
+      SoundFX.pop();
+      const stage = STAGES.find((s) => s.id === stageId);
+      game = {
+        stageId,
+        qIndex: 0,
+        firstTryCount: 0,
+        hadMistake: false,
+        locked: false,
+        showHelper: stageId === 4,
+        userH: 12,
+        userM: 0,
+      };
+      switchView('game');
+      document.getElementById('game-stage-icon').textContent = stage.icon;
+      document.getElementById('game-stage-title').textContent = `المرحلة ${toAr(stage.id)}: ${stage.title}`;
+      loadQuestion();
+    }
+
+    function getCurrentQ() {
+      const stage = STAGES.find((s) => s.id === game.stageId);
+      return stage.questions[game.qIndex];
+    }
+
+    function toggleGameHelper() {
+      SoundFX.pop();
+      game.showHelper = !game.showHelper;
+      renderQuestion();
+    }
+
+    function generateMCQOptions(q) {
+      const correct = { h: q.h, m: q.m };
+      const opts = [correct];
+      const spokenKey = (o) => getSpokenArabicTime(o.h, o.m, !!q.is24h);
+      const seen = new Set([spokenKey(correct)]);
+
+      const candidates = [];
+      if (q.is24h) {
+        const h12 = q.h % 12 === 0 ? 12 : q.h % 12;
+        candidates.push({ h: h12, m: q.m });
+        candidates.push({ h: ((q.h + 1) % 24), m: q.m });
+        candidates.push({ h: ((q.h + 23) % 24), m: q.m });
+        candidates.push({ h: q.h, m: (q.m + 30) % 60 });
+        candidates.push({ h: q.h, m: (q.m + 15) % 60 });
+      } else {
+        candidates.push({ h: (q.h % 12) + 1, m: q.m });
+        candidates.push({ h: q.h === 1 ? 12 : q.h - 1, m: q.m });
+        candidates.push({ h: q.h, m: (q.m + 15) % 60 });
+        candidates.push({ h: q.h, m: (q.m + 30) % 60 });
+        candidates.push({ h: q.h, m: (q.m + 5) % 60 });
+      }
+
+      for (const c of candidates) {
+        if (opts.length >= 4) break;
+        const k = spokenKey(c);
+        if (!seen.has(k)) {
+          seen.add(k);
+          opts.push(c);
+        }
+      }
+      // خلط الخيارات عشوائياً
+      for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+      }
+      return opts;
+    }
+
+    function loadQuestion() {
+      const q = getCurrentQ();
+      game.hadMistake = false;
+      game.locked = false;
+      game.userH = q.type === 'story' ? q.startH : 12;
+      game.userM = q.type === 'story' ? q.startM : 0;
+
+      document.getElementById('game-q-num').textContent = toAr(game.qIndex + 1);
+      document.getElementById('game-progress-bar').style.width = `${((game.qIndex + 1) / 10) * 100}%`;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = getCurrentQ();
+      const card = document.getElementById('game-card');
+      const isSetClock = q.type === 'set_clock' || (q.type === 'story' && q.mode === 'set_clock');
+
+      document.getElementById('game-helper-btn').textContent = game.showHelper ? 'دليل الـ ٥ دقائق ✓' : 'دليل الـ ٥ دقائق 🔢';
+
+      if (isSetClock) {
+        const promptTitle = q.type === 'story'
+          ? `${q.emoji} ${q.text}`
+          : `اضبط عقارب الساعة على <span class="inline-block bg-sky-100 text-sky-900 px-3 py-0.5 rounded-xl mx-1">${getSpokenArabicTime(q.h, q.m, !!q.is24h)}</span>!`;
+
+        setMascotSpeech('حرّك العقارب أو استخدم الأزرار أسفل الساعة ثم اضغط «تحقق من الإجابة»!', 'thinking');
+
+        card.innerHTML = `
+          <div class="text-center space-y-2">
+            ${q.scene ? `<span class="inline-block bg-purple-100 text-purple-800 font-black px-3 py-1 rounded-full text-xs sm:text-sm">${q.scene}</span>` : ''}
+            <h3 class="text-base sm:text-xl font-black text-slate-800 leading-relaxed">${promptTitle}</h3>
+          </div>
+
+          <div class="flex flex-col items-center gap-3">
+            <div id="game-clock-wrap" class="w-64 h-64 sm:w-72 sm:h-72"></div>
+            <div class="flex items-center justify-center gap-4 text-xs font-extrabold bg-slate-50 px-3 py-1 rounded-xl border border-slate-200">
+              <span class="flex items-center gap-1 text-orange-600"><span class="w-3.5 h-2 rounded-full bg-orange-500 inline-block"></span> القصير: الساعات</span>
+              <span class="flex items-center gap-1 text-sky-600"><span class="w-4 h-2 rounded-full bg-sky-500 inline-block"></span> الطويل: الدقائق</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <button onclick="stepGameClock(-60)" class="btn-3d btn-coral px-2.5 py-1.5 rounded-xl font-black text-xs">−١ ساعة</button>
+              <button onclick="stepGameClock(60)" class="btn-3d btn-coral px-2.5 py-1.5 rounded-xl font-black text-xs">+١ ساعة</button>
+              <button onclick="stepGameClock(-15)" class="btn-3d btn-purple px-2.5 py-1.5 rounded-xl font-black text-xs">−١٥ دقيقة</button>
+              <button onclick="stepGameClock(15)" class="btn-3d btn-purple px-2.5 py-1.5 rounded-xl font-black text-xs">+١٥ دقيقة</button>
+              <button onclick="stepGameClock(-5)" class="btn-3d btn-sky px-2.5 py-1.5 rounded-xl font-black text-xs">−٥ دقائق</button>
+              <button onclick="stepGameClock(5)" class="btn-3d btn-sky px-2.5 py-1.5 rounded-xl font-black text-xs">+٥ دقائق</button>
+            </div>
+            <div id="q-hint" class="hidden w-full max-w-lg bg-amber-50 border-2 border-amber-300 text-amber-900 rounded-2xl p-3 text-center text-xs sm:text-sm font-bold animate-pop"></div>
+            <button onclick="checkSetClockAnswer()" class="btn-3d btn-mint px-8 py-3 rounded-2xl font-black text-base sm:text-lg mt-1">
+              تحقق من الإجابة! ✅
+            </button>
+          </div>
+        `;
+
+        renderGameInteractiveClock();
+      } else {
+        // أسئلة الاختيار من متعدد (عرض الإجابات كتابياً باللغة العربية فقط بدون أرقام)
+        const opts = generateMCQOptions(q);
+        const promptTitle = q.type === 'story'
+          ? `${q.emoji} ${q.text}`
+          : (q.is24h ? `ما الوقت الذي تشير إليه هذه الساعة في وقت «${q.scene}»؟` : 'ما الوقت الذي تشير إليه هذه الساعة؟');
+
+        setMascotSpeech('انظر جيداً إلى العقرب القصير (الساعات) والعقرب الطويل (الدقائق) واختر الإجابة الصحيحة!', 'thinking');
+
+        const clockH = q.type === 'story' ? q.startH : q.h;
+        const clockM = q.type === 'story' ? q.startM : q.m;
+
+        card.innerHTML = `
+          <div class="text-center space-y-2">
+            ${q.scene ? `<span class="inline-block bg-purple-100 text-purple-800 font-black px-3 py-1 rounded-full text-xs sm:text-sm">${q.scene}</span>` : ''}
+            <h3 class="text-base sm:text-xl font-black text-slate-800 leading-relaxed">${promptTitle}</h3>
+          </div>
+
+          <div class="flex flex-col items-center gap-3">
+            <div class="w-56 h-56 sm:w-64 sm:h-64">
+              ${buildClockSVG(clockH, clockM, { interactive: false, show5Min: game.showHelper, showSector: game.showHelper, id: 'static-q-clock' })}
+            </div>
+            ${q.type === 'story' ? '<div class="text-xs font-extrabold text-slate-500">وقت بداية القصة ☝️</div>' : ''}
+            <div id="q-hint" class="hidden w-full max-w-lg bg-amber-50 border-2 border-amber-300 text-amber-900 rounded-2xl p-3 text-center text-xs sm:text-sm font-bold animate-pop"></div>
+            <div class="grid grid-cols-2 gap-3 w-full max-w-lg pt-1">
+              ${opts
+                .map(
+                  (o) => `
+                <button onclick="checkMCQAnswer(this, ${o.h}, ${o.m})" class="btn-3d btn-white p-4 rounded-2xl flex items-center justify-center text-center hover:bg-sky-50 min-h-[72px]">
+                  <span class="text-base sm:text-lg font-black text-sky-900 leading-snug">${getSpokenArabicTime(o.h, o.m, !!q.is24h)}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderGameInteractiveClock() {
+      const wrap = document.getElementById('game-clock-wrap');
+      if (!wrap) return;
+      wrap.innerHTML = buildClockSVG(game.userH, game.userM, {
+        interactive: true,
+        show5Min: game.showHelper,
+        showSector: game.showHelper,
+        id: 'game-svg-clock',
+      });
+      attachClockDrag('game-svg-clock', () => ({ h: game.userH, m: game.userM }), (nh, nm) => {
+        if (game.locked) return;
+        game.userH = nh;
+        game.userM = nm;
+        renderGameInteractiveClock();
+      });
+    }
+
+    function stepGameClock(deltaMin) {
+      if (game.locked) return;
+      SoundFX.tick();
+      let total = (game.userH * 60 + game.userM + deltaMin + 1440) % 1440;
+      game.userH = Math.floor(total / 60);
+      game.userM = total % 60;
+      renderGameInteractiveClock();
+    }
+
+    function checkSetClockAnswer() {
+      if (game.locked) return;
+      const q = getCurrentQ();
+      const targetH12 = q.h % 12;
+      const userH12 = game.userH % 12;
+
+      if (userH12 === targetH12 && game.userM === q.m) {
+        handleCorrectAnswer();
+      } else {
+        let hint = '';
+        const targetMinWord = q.m >= 3 && q.m <= 10 ? 'دقائق' : 'دقيقة';
+        if (game.userM !== q.m && userH12 === targetH12) {
+          hint = `العقرب القصير (الساعات) صحيح! فقط يجب أن يكون العقرب الطويل (الدقائق) على الرقم ${toAr(q.m === 0 ? 12 : q.m / 5)} أي ${toAr(q.m)} ${targetMinWord}.`;
+        } else if (userH12 !== targetH12 && game.userM === q.m) {
+          hint = `العقرب الطويل (الدقائق) ممتاز! فقط اضبط العقرب القصير (الساعات) على الرقم ${toAr(targetH12 === 0 ? 12 : targetH12)}.`;
+        } else if (q.is24h) {
+          const h12 = q.h % 12 === 0 ? 12 : q.h % 12;
+          hint = `ركّز يا بطل! اضبط العقرب القصير على الساعة ${HOUR_NAMES[h12]}، والعقرب الطويل على الدقائق المناسبة لـ «${getSpokenArabicTime(q.h, q.m, false)}».`;
+        } else {
+          hint = `ركّز يا بطل! العقرب القصير للساعة ${toAr(targetH12 === 0 ? 12 : targetH12)} والعقرب الطويل لـ ${toAr(q.m)} ${targetMinWord} (عند الرقم ${toAr(q.m === 0 ? 12 : q.m / 5)}).`;
+        }
+        handleWrongAnswer(hint);
+      }
+    }
+
+    function checkMCQAnswer(btn, selH, selM) {
+      if (game.locked) return;
+      const q = getCurrentQ();
+      if (selH === q.h && selM === q.m) {
+        btn.classList.remove('btn-white');
+        btn.classList.add('btn-mint');
+        handleCorrectAnswer();
+      } else {
+        btn.classList.add('animate-shake');
+        setTimeout(() => btn.classList.remove('animate-shake'), 380);
+        let hint = '';
+        if (q.is24h) {
+          const h12 = q.h % 12 === 0 ? 12 : q.h % 12;
+          hint = `انتبه إلى وقت اليوم (${q.scene})! العقرب القصير يشير إلى الساعة ${HOUR_NAMES[h12]}.`;
+        } else if (q.m === 30) {
+          hint = `عندما يكون العقرب الطويل على ٦ فهذا يعني «النصف»، ويكون العقرب القصير بين رقمين (نقرأ الرقم الأصغر).`;
+        } else if (q.m === 45) {
+          hint = `العقرب الطويل على ٩ يعني «إلا ربعاً» للساعة التالية!`;
+        } else {
+          hint = `ابدأ من الرقم ١٢ وعدّ خمسات حتى تصل إلى العقرب الطويل! يمكنك أيضاً تشغيل «دليل الـ ٥ دقائق» في الأعلى.`;
+        }
+        handleWrongAnswer(hint);
+      }
+    }
+
+    function handleWrongAnswer(hintText) {
+      SoundFX.wrong();
+      game.hadMistake = true;
+      const box = document.getElementById('q-hint');
+      if (box) {
+        box.textContent = '💡 تلميح بوم: ' + hintText;
+        box.classList.remove('hidden');
+      }
+      setMascotSpeech('لا بأس يا بطل! اقرأ التلميح وجرّب مرة أخرى! 💪', 'happy');
+    }
+
+    function handleCorrectAnswer() {
+      game.locked = true;
+      SoundFX.correct();
+      burstConfetti(40);
+
+      if (!game.hadMistake) game.firstTryCount++;
+      const earned = game.hadMistake ? 5 : 10;
+      state.coins += earned;
+
+      const key = `${game.stageId}-${game.qIndex}`;
+      if (!state.solvedIds.includes(key)) state.solvedIds.push(key);
+      if (!state.medals.includes('first_tick')) state.medals.push('first_tick');
+      if (state.solvedIds.length >= 60 && !state.medals.includes('grand_timekeeper')) {
+        state.medals.push('grand_timekeeper');
+      }
+
+      saveState();
+      updateHUD();
+      showFloatingPoints(`+${toAr(earned)} 🪙`);
+      setMascotSpeech('أحسنت يا بطل الوقت! إجابة صحيحة تماماً! 🌟🎉', 'cheering');
+
+      setTimeout(() => {
+        game.qIndex++;
+        if (game.qIndex < 10) loadQuestion();
+        else finishStage();
+      }, 1100);
+    }
+
+    function finishStage() {
+      SoundFX.fanfare();
+      burstConfetti(120);
+
+      const stage = STAGES.find((s) => s.id === game.stageId);
+      const stars = game.firstTryCount >= 9 ? 3 : game.firstTryCount >= 6 ? 2 : 1;
+      const bonus = stars * 15;
+      state.coins += bonus;
+      if (stars > (state.stageStars[stage.id] || 0)) state.stageStars[stage.id] = stars;
+      if (stage.id >= state.unlockedStage && stage.id < STAGES.length) state.unlockedStage = stage.id + 1;
+
+      let newMedal = null;
+      if (stage.medalId && !state.medals.includes(stage.medalId)) {
+        state.medals.push(stage.medalId);
+        newMedal = MEDALS.find((m) => m.id === stage.medalId);
+      }
+
+      saveState();
+      updateHUD();
+      switchView('celebration');
+
+      document.getElementById('cel-subtitle').textContent = `لقد اجتزت مرحلة «${stage.title}» بنجاح!`;
+      document.getElementById('cel-coins').textContent = toAr(bonus);
+
+      const starsDiv = document.getElementById('cel-stars');
+      starsDiv.innerHTML = '';
+      for (let i = 1; i <= 3; i++) {
+        const sp = document.createElement('span');
+        sp.textContent = '⭐';
+        sp.className = i <= stars ? 'opacity-0' : 'opacity-20 grayscale';
+        starsDiv.appendChild(sp);
+        if (i <= stars) {
+          setTimeout(() => {
+            sp.classList.remove('opacity-0');
+            sp.classList.add('star-pop');
+            SoundFX.coin();
+          }, i * 320);
+        }
+      }
+
+      const bBox = document.getElementById('cel-badge-box');
+      if (newMedal) {
+        bBox.classList.remove('hidden');
+        document.getElementById('cel-badge-icon').textContent = newMedal.icon;
+        document.getElementById('cel-badge-name').textContent = newMedal.name;
+      } else {
+        bBox.classList.add('hidden');
+      }
+
+      const nextBtn = document.getElementById('btn-next-stage');
+      if (stage.id < STAGES.length) nextBtn.classList.remove('hidden');
+      else nextBtn.classList.add('hidden');
+
+      setMascotSpeech('يا سلام! أنا فخور جداً بك يا بطل أرض الساعات! 🏆🎉', 'cheering');
+    }
+
+    function playNextStage() {
+      if (game.stageId < STAGES.length) startStage(game.stageId + 1);
+    }
+
+    function replayStage() {
+      startStage(game.stageId);
+    }
+
+    /* ============================================================
+       المتجر وخزانة ملابس بوم متعددة الإكسسوارات + الأوسمة
+    ============================================================ */
+    function equipWithSlotRule(id) {
+      const item = SHOP_ITEMS.find((i) => i.id === id);
+      if (!item) return;
+      if (item.slot === 'head' || item.slot === 'hand') {
+        state.equippedItems = state.equippedItems.filter((eqId) => {
+          const eqItem = SHOP_ITEMS.find((i) => i.id === eqId);
+          return !eqItem || eqItem.slot !== item.slot;
+        });
+      }
+      if (!state.equippedItems.includes(id)) state.equippedItems.push(id);
+    }
+
+    function checkFashionMedal() {
+      if (state.equippedItems.length >= 3 && !state.medals.includes('time_fashionista')) {
+        state.medals.push('time_fashionista');
+        SoundFX.magic();
+        burstConfetti(50);
+      }
+    }
+
+    function renderShop() {
+      document.getElementById('shop-coins-val').textContent = toAr(state.coins);
+      const count = state.equippedItems.length;
+      const itemLabel = count === 1 ? 'إكسسوار واحد' : count === 2 ? 'إكسسواران' : `${toAr(count)} إكسسوارات`;
+      document.getElementById('shop-equipped-badge').textContent = `${itemLabel} يرتديها بوم معاً`;
+      renderAllMascots('happy');
+
+      const chips = document.getElementById('shop-active-chips');
+      if (state.equippedItems.length === 0) {
+        chips.innerHTML = `<span class="text-xs font-bold text-slate-400">لا يرتدي إكسسوارات بعد! اختر من الأسفل 👇</span>`;
+      } else {
+        chips.innerHTML = state.equippedItems
+          .map((id) => {
+            const it = SHOP_ITEMS.find((i) => i.id === id);
+            if (!it) return '';
+            return `<button onclick="toggleEquip('${it.id}')" class="inline-flex items-center gap-1 bg-white border-2 border-purple-300 text-purple-900 px-2.5 py-0.5 rounded-full text-xs font-black shadow-sm hover:bg-rose-50"><span>${it.icon}</span><span>${it.name}</span><span class="text-rose-500 text-[10px]">✕</span></button>`;
+          })
+          .join('');
+      }
+
+      document.getElementById('shop-grid').innerHTML = SHOP_ITEMS.map((item) => {
+        const owned = state.ownedItems.includes(item.id);
+        const equipped = state.equippedItems.includes(item.id);
+        const canBuy = state.coins >= item.price;
+
+        let btn = '';
+        if (equipped) {
+          btn = `<button onclick="toggleEquip('${item.id}')" class="w-full py-1.5 rounded-xl btn-3d btn-pink font-black text-xs">خلع ✖️</button>`;
+        } else if (owned) {
+          btn = `<button onclick="toggleEquip('${item.id}')" class="w-full py-1.5 rounded-xl btn-3d btn-mint font-black text-xs">ارتداء ✨</button>`;
+        } else {
+          btn = `<button onclick="buyItem('${item.id}')" ${canBuy ? '' : 'disabled'} class="w-full py-1.5 rounded-xl btn-3d ${canBuy ? 'btn-sunny' : 'bg-slate-300 text-slate-500'} font-black text-xs">شراء (${toAr(item.price)} 🪙)</button>`;
+        }
+
+        return `
+          <div class="rounded-2xl p-3 border-2 ${equipped ? 'border-emerald-400 bg-emerald-50 shadow-md' : 'border-amber-200 bg-amber-50/40'} text-center flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between text-[10px] font-extrabold">
+              <span class="bg-white px-2 py-0.5 rounded-lg border border-slate-200 text-slate-600">المكان: ${item.slotLabel}</span>
+              ${equipped ? '<span class="text-emerald-600">مُفعّل ✓</span>' : ''}
+            </div>
+            <div class="text-4xl py-1">${item.icon}</div>
+            <div class="font-black text-xs text-slate-800">${item.name}</div>
+            ${btn}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyItem(id) {
+      const item = SHOP_ITEMS.find((i) => i.id === id);
+      if (!item || state.coins < item.price) return;
+      state.coins -= item.price;
+      if (!state.ownedItems.includes(id)) state.ownedItems.push(id);
+      equipWithSlotRule(id);
+      checkFashionMedal();
+      saveState();
+      updateHUD();
+      renderShop();
+      SoundFX.magic();
+      burstConfetti(45);
+    }
+
+    function toggleEquip(id) {
+      if (!state.ownedItems.includes(id)) return;
+      if (state.equippedItems.includes(id)) {
+        state.equippedItems = state.equippedItems.filter((x) => x !== id);
+      } else {
+        equipWithSlotRule(id);
+        checkFashionMedal();
+      }
+      SoundFX.pop();
+      saveState();
+      renderShop();
+    }
+
+    function equipAllOwned() {
+      if (state.ownedItems.length === 0) {
+        SoundFX.wrong();
+        return;
+      }
+      state.equippedItems = [];
+      state.ownedItems.forEach((id) => equipWithSlotRule(id));
+      checkFashionMedal();
+      saveState();
+      renderShop();
+      SoundFX.magic();
+      burstConfetti(35);
+    }
+
+    function unequipAll() {
+      state.equippedItems = [];
+      saveState();
+      renderShop();
+      SoundFX.pop();
+    }
+
+    function renderMedals() {
+      document.getElementById('medals-grid').innerHTML = MEDALS.map((m) => {
+        const unlocked = state.medals.includes(m.id);
+        return `
+          <div class="rounded-2xl p-3.5 border-2 text-center ${unlocked ? 'bg-amber-50 border-amber-300 shadow-sm' : 'bg-slate-100 border-slate-200 opacity-60'}">
+            <div class="text-4xl mb-1.5 ${unlocked ? '' : 'grayscale'}">${m.icon}</div>
+            <div class="font-black text-sm text-slate-800">${m.name}</div>
+            <div class="text-[11px] font-semibold text-slate-500 mt-1">${m.desc}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================
+       إعادة ضبط التقدم والمؤثرات الخاصة (القصاصات + النقاط العائمة)
+    ============================================================ */
+    function openResetModal() {
+      SoundFX.pop();
+      const el = document.getElementById('modal-reset');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      SoundFX.pop();
+      const el = document.getElementById('modal-reset');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function confirmReset() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        console.warn('خطأ في حذف الذاكرة:', e);
+      }
+      state = {
+        unlockedStage: 1,
+        stageStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+        solvedIds: [],
+        coins: 0,
+        ownedItems: [],
+        equippedItems: [],
+        medals: [],
+      };
+      closeResetModal();
+      updateHUD();
+      renderAllMascots('happy');
+      switchView('map');
+    }
+
+    function showFloatingPoints(text) {
+      const el = document.createElement('div');
+      el.className = 'floating-points text-2xl sm:text-3xl text-amber-500 drop-shadow';
+      el.textContent = text;
+      el.style.left = '50%';
+      el.style.top = '42%';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1050);
+    }
+
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiRunning = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+
+    function burstConfetti(count = 50) {
+      const colors = ['#facc15', '#38bdf8', '#34d399', '#f472b6', '#fb923c', '#a855f7'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 260,
+          y: window.innerHeight * 0.35 + (Math.random() - 0.5) * 100,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -Math.random() * 11 - 3,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          life: 1,
+        });
+      }
+      if (!confettiRunning) {
+        confettiRunning = true;
+        requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.32;
+        p.rot += p.vRot;
+        p.life -= 0.014;
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.restore();
+      });
+      confettiParticles = confettiParticles.filter((p) => p.life > 0 && p.y < confettiCanvas.height + 30);
+      if (confettiParticles.length > 0) requestAnimationFrame(animateConfetti);
+      else confettiRunning = false;
+    }
+
+    /* ============================================================
+       التهيئة الأولية بعد تحميل الصفحة
+    ============================================================ */
+    window.onload = function () {
+      resizeConfetti();
+      loadState();
+      updateHUD();
+      renderAllMascots('happy');
+      switchView('map');
+    };
+  </script>
+</body>
+</html>
